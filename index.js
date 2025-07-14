@@ -3,44 +3,51 @@ const cors = require("cors");
 const nodemailer = require("nodemailer");
 require("dotenv").config();
 
-// ✅ Define app BEFORE using it
 const app = express();
-
-// ✅ Middleware
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors());
 app.use(express.json());
 
-// ✅ POST Route
+// ✅ Test route for Render deployment
+app.get("/", (req, res) => {
+  res.send("Contact backend is running 🚀");
+});
+
+// ✅ Contact route
 app.post("/contact", async (req, res) => {
   const { name, email, message } = req.body;
 
+  // Validate input
+  if (!name || !email || !message) {
+    return res.status(400).json({ success: false, message: "All fields are required." });
+  }
+
+  // Configure nodemailer
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
+      user: process.env.EMAIL_USER, // your Gmail address
+      pass: process.env.EMAIL_PASS, // app-specific password (not normal Gmail password)
     },
   });
 
   const mailOptions = {
-    from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+    from: email,
     to: process.env.EMAIL_USER,
-    subject: `📩 New Message from ${name}`,
-    text: `Email: ${email}\n\nMessage:\n${message}`,
+    subject: `Portfolio Contact: ${name}`,
+    text: `From: ${name}\nEmail: ${email}\n\n${message}`,
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
-    console.log("✅ Email sent:", info.response);
-    res.status(200).json({ success: true, message: "Email sent" });
+    await transporter.sendMail(mailOptions);
+    res.status(200).json({ success: true, message: "Email sent successfully!" });
   } catch (error) {
-    console.error("❌ Email send error:", error);
-    res.status(500).json({ success: false, message: "Email failed", error });
+    console.error("Email error:", error);
+    res.status(500).json({ success: false, message: "Email failed to send.", error });
   }
 });
 
 // ✅ Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server started on http://localhost:${PORT}`);
+  console.log(`🚀 Server started on port ${PORT}`);
 });
