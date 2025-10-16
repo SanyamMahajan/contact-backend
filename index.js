@@ -23,13 +23,14 @@ app.post("/contact", async (req, res) => {
 
   // Configure nodemailer
   const transporter = nodemailer.createTransport({
-    service: "gmail",
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
     auth: {
-      user: process.env.EMAIL_USER, // your Gmail address
-      pass: process.env.EMAIL_PASS, // app-specific password (not normal Gmail password)
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
     },
-  });
-
+});
   const mailOptions = {
     from: email,
     to: process.env.EMAIL_USER,
